@@ -1,5 +1,6 @@
 package pawpal.services;
 import pawpal.PasswordManager;
+import pawpal.model.Role;
 import pawpal.model.User;
 import pawpal.repository.UserRepository;
 import java.util.List;
@@ -15,8 +16,8 @@ public class UserService {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             if (PasswordManager.checkPassword(plainTextPassword, user.getPasswordHash())) {
-                if (user.getRole().equalsIgnoreCase("Manager") || user.isActive()) {
-                    return user.getRole();
+                if (user.getRole().toString().equals("MANAGER") || user.isActive()) {
+                    return user.getRole().toString();
                 } else {
                     System.out.println("Login failed: User " + username + " is inactive and requires manager approval.");
                     return null;
@@ -26,7 +27,7 @@ public class UserService {
         System.out.println("Login failed: Invalid username or password for user: " + username);
         return null;
     }
-    public boolean register(String username, String plainTextPassword, String role, boolean active) {
+    public boolean register(String username, String plainTextPassword,String firstName, String lastName, Role role, boolean active) {
 
         if (userRepository.findByUsername(username).isPresent()) {
             System.out.println("Registration failed: Username '" + username + "' already exists.");
@@ -34,7 +35,7 @@ public class UserService {
         }
 
         String hashedPassword = PasswordManager.hashPassword(plainTextPassword);
-        User newUser = new User(username, hashedPassword, role, active);
+        User newUser = new User(username, hashedPassword, firstName, lastName, role, active);
         userRepository.save(newUser);
         System.out.println("User '" + username + "' registered successfully with role '" + role + "'. Active: " + active);
         return true;
